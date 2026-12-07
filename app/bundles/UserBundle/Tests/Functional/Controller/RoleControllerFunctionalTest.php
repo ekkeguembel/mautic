@@ -8,6 +8,7 @@ use Mautic\CoreBundle\Test\MauticMysqlTestCase;
 use Mautic\UserBundle\Entity\Permission;
 use Mautic\UserBundle\Entity\Role;
 use Mautic\UserBundle\Entity\User;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -34,6 +35,31 @@ final class RoleControllerFunctionalTest extends MauticMysqlTestCase
 
         $this->assertStringContainsString($name, (string) $this->client->getResponse()->getContent());
         $this->assertStringContainsString($desc, (string) $this->client->getResponse()->getContent());
+    }
+
+    /**
+     * Every permission list on the role form that offers Full shows it as its last choice.
+     */
+    public function testFullIsTheLastChoiceOfEveryPermissionList(): void
+    {
+        $crawler = $this->client->request(Request::METHOD_GET, '/s/roles/new');
+        $this->assertResponseIsSuccessful();
+
+        $inputs = $crawler->filter('input[name^="role[permissions]["]');
+        $lists  = $inputs->each(static fn (Crawler $input): string => (string) $input->attr('name'));
+        $values = $inputs->each(static fn (Crawler $input): string => (string) $input->attr('value'));
+
+        $choicesByList = [];
+        foreach ($lists as $position => $list) {
+            $choicesByList[$list][] = $values[$position];
+        }
+
+        $listsWithFull = array_filter($choicesByList, static fn (array $choices): bool => in_array('full', $choices, true));
+        $this->assertNotEmpty($listsWithFull);
+
+        foreach ($listsWithFull as $list => $choices) {
+            $this->assertSame('full', end($choices), sprintf('Full is not the last choice of %s: %s', $list, implode(', ', $choices)));
+        }
     }
 
     public function testEditRoleAction(): void

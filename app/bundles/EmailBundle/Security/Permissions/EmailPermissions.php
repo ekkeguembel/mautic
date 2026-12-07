@@ -51,7 +51,6 @@ final class EmailPermissions extends AbstractPermissions
             'mautic.core.permissions.create'      => 'create',
             'mautic.core.permissions.deleteown'   => 'deleteown',
             'mautic.core.permissions.deleteother' => 'deleteother',
-            'mautic.core.permissions.full'        => 'full',
             'mautic.email.send.dnc.label'         => 'sendtodnc',
         ];
 
@@ -59,6 +58,8 @@ final class EmailPermissions extends AbstractPermissions
             $choices['mautic.core.permissions.publishown']   = 'publishown';
             $choices['mautic.core.permissions.publishother'] = 'publishother';
         }
+
+        $choices['mautic.core.permissions.full'] = 'full';
 
         $builder->add(
             "{$bundle}:{$level}",
